@@ -24,9 +24,18 @@ export function renderTimetableView(container) {
             : 'Manage your recurring career focus blocks: DSA, ML, Projects, and Open Source.'
         }</p>
       </div>
-      <button class="btn btn-primary" id="addSlotBtn">
-        ${icons.plus} Add ${isAcademic ? 'Academic' : 'Career'} Slot
-      </button>
+      <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+        ${
+          isAcademic
+            ? `<button class="btn btn-secondary" id="resetToEvenSemBtn" title="Reload official Amrita Even Semester timetable">
+                ${icons.refresh} Reload Sem 4 Timetable
+               </button>`
+            : ''
+        }
+        <button class="btn btn-primary" id="addSlotBtn">
+          ${icons.plus} Add ${isAcademic ? 'Academic' : 'Career'} Slot
+        </button>
+      </div>
     </div>
 
     <!-- Timetable Switcher: Kept logically separate -->
@@ -170,6 +179,23 @@ function attachTimetableEvents(container) {
       } else {
         openCareerSlotModal();
       }
+    });
+  }
+
+  // Reload Even Sem Timetable
+  const resetSemBtn = container.querySelector('#resetToEvenSemBtn');
+  if (resetSemBtn) {
+    resetSemBtn.addEventListener('click', () => {
+      modalManager.confirm({
+        title: 'Reload Even Semester Timetable',
+        message: 'Are you sure you want to reload the official Semester 4 (Even Semester 2026-2027) timetable? Any custom academic slots will be overwritten with the official schedule.',
+        confirmText: 'Reload Timetable',
+        onConfirm: () => {
+          state.resetAcademicTimetable();
+          modalManager.showToast('Even Semester (Sem 4) timetable loaded successfully', 'success');
+          renderTimetableView(container);
+        }
+      });
     });
   }
 

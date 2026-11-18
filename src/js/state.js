@@ -19,44 +19,46 @@ export function getCategoryStyle(categoryName) {
 
 export const AMRITA_AIE_TIMETABLE = [
   // Monday
-  { id: 'acad_mon_1', day: 'Monday', startTime: '08:25', endTime: '09:15', subject: '22AIE204 - Introduction to Computer Networks', classroom: 'AB-302', faculty: 'Dr. M. Rithani, Mr. M. Rahul Raj (Assist)', notes: 'Theory Class' },
-  { id: 'acad_mon_2', day: 'Monday', startTime: '09:15', endTime: '10:05', subject: '22MAT220 - Mathematics for Computing 3', classroom: 'AB-302', faculty: 'Dr. K. Muthuselvan (T) / Dr. Gopi (L)', notes: 'Theory Class' },
-  { id: 'acad_mon_3', day: 'Monday', startTime: '10:20', endTime: '11:10', subject: '22MAT220 - Mathematics for Computing 3', classroom: 'AB-302', faculty: 'Dr. K. Muthuselvan (T) / Dr. Gopi (L)', notes: 'Theory Class' },
-  { id: 'acad_mon_4', day: 'Monday', startTime: '11:10', endTime: '12:00', subject: '22AIE205 - Introduction to Python', classroom: 'AB-302', faculty: 'Dr. M. Prabu, Ms. K. V. Meenatchi (Assist)', notes: 'Theory Class' },
-  { id: 'acad_mon_5', day: 'Monday', startTime: '12:50', endTime: '15:20', subject: '22AIE202 - Operating Systems Lab', classroom: 'AIDISC LAB', faculty: 'Mr. M. Rajamanoharan, Mr. J. Nirmal Raj (Assist)', notes: '22AIE202-OS Practical Lab' },
-  { id: 'acad_mon_6', day: 'Monday', startTime: '15:20', endTime: '16:10', subject: 'Remedial Classes', classroom: 'AB-302', faculty: 'AIE Faculty', notes: 'Doubt clearing / tutorials' },
+  { id: 'acad_mon_1', day: 'Monday', startTime: '08:25', endTime: '10:05', subject: '22AIE213 - Machine Learning Lab', classroom: 'AI-DISC Lab', faculty: 'Dr. G. Bharathi Mohan / Dr. E. Narayanan (A)', notes: 'Practical Lab' },
+  { id: 'acad_mon_2', day: 'Monday', startTime: '10:20', endTime: '12:00', subject: '22AIE212 - Design and Analysis of Algorithms Lab', classroom: 'AI-DISC Lab', faculty: 'Dr. E. Narayanan / Ms. G Thiru Venkata Lakshmi (A)', notes: 'Practical Lab' },
+  { id: 'acad_mon_3', day: 'Monday', startTime: '12:50', endTime: '13:40', subject: '22MAT230 - Mathematics for Computing 4', classroom: 'AB-302', faculty: 'Dr K Anitha (T) / Dr B Krithika (Prj)', notes: 'Theory Class' },
+  { id: 'acad_mon_4', day: 'Monday', startTime: '13:40', endTime: '15:20', subject: '22AIE214 - Introduction to AI Robotics Lab', classroom: 'RACE Lab', faculty: 'Dr. Dev Kunwar Singh Chauhan', notes: 'Practical Lab' },
+  { id: 'acad_mon_5', day: 'Monday', startTime: '15:20', endTime: '16:10', subject: 'Remedial Classes', classroom: 'AB-302', faculty: 'AIE Faculty', notes: 'Doubt clearing / tutorials' },
 
   // Tuesday
-  { id: 'acad_tue_1', day: 'Tuesday', startTime: '08:25', endTime: '09:15', subject: '22AIE203 - Data Structures & Algorithms 2', classroom: 'AB-302', faculty: 'Dr. G. Bharathi Mohan, Ms. K. V. Meenatchi (Assist)', notes: 'Theory Class' },
-  { id: 'acad_tue_2', day: 'Tuesday', startTime: '09:15', endTime: '10:05', subject: '22MAT220 - Mathematics for Computing 3', classroom: 'AB-302', faculty: 'Dr. K. Muthuselvan (T) / Dr. Gopi (L)', notes: 'Theory Class' },
-  { id: 'acad_tue_3', day: 'Tuesday', startTime: '10:20', endTime: '11:10', subject: '22AIE201 - Fundamentals of AI', classroom: 'AB-302', faculty: 'Dr. K. Gopalakrishnan, Ms. Jayashree S (Assist)', notes: 'Theory Class' },
-  { id: 'acad_tue_4', day: 'Tuesday', startTime: '11:10', endTime: '12:00', subject: '22AIE202 - Operating Systems', classroom: 'AB-302', faculty: 'Mr. M. Rajamanoharan, Mr. J. Nirmal Raj (Assist)', notes: 'Theory Class' },
-  { id: 'acad_tue_5', day: 'Tuesday', startTime: '12:50', endTime: '15:20', subject: '22AIE201 - Fundamentals of AI Lab', classroom: 'AIDISC LAB', faculty: 'Dr. K. Gopalakrishnan, Ms. Jayashree S (Assist)', notes: '22AIE201-FAI Practical Lab' },
-  { id: 'acad_tue_6', day: 'Tuesday', startTime: '15:20', endTime: '16:10', subject: 'Remedial Classes', classroom: 'AB-302', faculty: 'AIE Faculty', notes: 'Doubt clearing / tutorials' },
+  { id: 'acad_tue_1', day: 'Tuesday', startTime: '08:25', endTime: '09:15', subject: '22AIE211 - Introduction to Communication & IoT', classroom: 'AB-302', faculty: 'Dr. Jinka Venkata Aravind / Dr. S. Krishnakumar (A)', notes: 'Theory Class' },
+  { id: 'acad_tue_2', day: 'Tuesday', startTime: '09:15', endTime: '10:05', subject: '22BIO211 - Intelligence of Biological Systems 2', classroom: 'AB-302', faculty: 'Dr. I. R. Oviya / Mr. R. Ruban (A)', notes: 'Theory Class' },
+  { id: 'acad_tue_3', day: 'Tuesday', startTime: '10:20', endTime: '11:10', subject: '23GER230 - Free Elective 1 (German for Beginners I)', classroom: 'AB-302', faculty: 'Ms. T. S. Swathi', notes: 'Elective Theory Class' },
+  { id: 'acad_tue_4', day: 'Tuesday', startTime: '11:10', endTime: '12:00', subject: '23ADM211 - Leadership Lessons from Ramayana', classroom: 'AB-302', faculty: 'Dr. S. Thiagarajan', notes: 'Theory Class' },
+  { id: 'acad_tue_5', day: 'Tuesday', startTime: '12:50', endTime: '13:40', subject: '22AIE213 - Machine Learning', classroom: 'AB-302', faculty: 'Dr. G. Bharathi Mohan / Dr. E. Narayanan (A)', notes: 'Theory Class' },
+  { id: 'acad_tue_6', day: 'Tuesday', startTime: '13:40', endTime: '15:20', subject: '22MAT230 - Mathematics for Computing 4', classroom: 'AB-302', faculty: 'Dr K Anitha (T) / Dr B Krithika (Prj)', notes: 'Theory / Tutorial' },
+  { id: 'acad_tue_7', day: 'Tuesday', startTime: '15:20', endTime: '16:10', subject: 'Remedial Classes', classroom: 'AB-302', faculty: 'AIE Faculty', notes: 'Doubt clearing / tutorials' },
 
   // Wednesday
-  { id: 'acad_wed_1', day: 'Wednesday', startTime: '08:25', endTime: '09:15', subject: '22AIE201 - Fundamentals of AI', classroom: 'AB-302', faculty: 'Dr. K. Gopalakrishnan, Ms. Jayashree S (Assist)', notes: 'Theory Class' },
-  { id: 'acad_wed_2', day: 'Wednesday', startTime: '09:15', endTime: '10:05', subject: '22MAT220 - Mathematics for Computing 3', classroom: 'AB-302', faculty: 'Dr. K. Muthuselvan (T) / Dr. Gopi (L)', notes: 'Theory Class' },
-  { id: 'acad_wed_3', day: 'Wednesday', startTime: '10:20', endTime: '11:10', subject: '22BIO201 - Intelligence of Biological Systems - 1', classroom: 'AB-302', faculty: 'Dr. IR. Oviya', notes: 'Theory Class' },
-  { id: 'acad_wed_4', day: 'Wednesday', startTime: '11:10', endTime: '12:00', subject: '22AIE203 - Data Structures & Algorithms 2', classroom: 'AB-302', faculty: 'Dr. G. Bharathi Mohan, Ms. K. V. Meenatchi (Assist)', notes: 'Theory Class' },
-  { id: 'acad_wed_5', day: 'Wednesday', startTime: '12:50', endTime: '15:20', subject: '22AIE204 - Introduction to Computer Networks Lab', classroom: 'AIDISC LAB', faculty: 'Dr. M. Rithani, Mr. M. Rahul Raj (Assist)', notes: '22AIE204-ICN Practical Lab' },
+  { id: 'acad_wed_1', day: 'Wednesday', startTime: '08:25', endTime: '09:15', subject: '22MAT230 - Mathematics for Computing 4', classroom: 'AB-302', faculty: 'Dr K Anitha (T) / Dr B Krithika (Prj)', notes: 'Theory Class' },
+  { id: 'acad_wed_2', day: 'Wednesday', startTime: '09:15', endTime: '10:05', subject: '22AIE214 - Introduction to AI Robotics', classroom: 'AB-302', faculty: 'Dr. Dev Kunwar Singh Chauhan', notes: 'Theory Class' },
+  { id: 'acad_wed_3', day: 'Wednesday', startTime: '10:20', endTime: '12:00', subject: 'CARE Training (Placement Training)', classroom: 'AB-302', faculty: 'Dr. J. Umamageswaran', notes: 'Placement Training' },
+  { id: 'acad_wed_4', day: 'Wednesday', startTime: '12:50', endTime: '13:40', subject: '22AIE212 - Design and Analysis of Algorithms', classroom: 'AB-302', faculty: 'Dr. E. Narayanan / Ms. G Thiru Venkata Lakshmi (A)', notes: 'Theory Class' },
+  { id: 'acad_wed_5', day: 'Wednesday', startTime: '13:40', endTime: '15:20', subject: '22AIE211 - Introduction to Communication & IoT Lab', classroom: 'AI-DISC Lab', faculty: 'Dr. Jinka Venkata Aravind / Dr. S. Krishnakumar (A)', notes: 'IoT Practical Lab' },
   { id: 'acad_wed_6', day: 'Wednesday', startTime: '15:20', endTime: '16:10', subject: 'Remedial Classes', classroom: 'AB-302', faculty: 'AIE Faculty', notes: 'Doubt clearing / tutorials' },
 
   // Thursday
-  { id: 'acad_thu_1', day: 'Thursday', startTime: '08:25', endTime: '09:15', subject: '22AIE204 - Introduction to Computer Networks', classroom: 'AB-302', faculty: 'Dr. M. Rithani, Mr. M. Rahul Raj (Assist)', notes: 'Theory Class' },
-  { id: 'acad_thu_2', day: 'Thursday', startTime: '09:15', endTime: '10:05', subject: '23LSE201 - Life Skills: Aptitude / Verbal', classroom: 'AB-302', faculty: 'Mr. EV. Kamal Prasad / Ms. B. Gayathri', notes: 'B1: Aptitude (APT), B2: Verbal (VER)' },
-  { id: 'acad_thu_3', day: 'Thursday', startTime: '10:20', endTime: '11:10', subject: '23LSE201 - Life Skills: Soft Skills / Aptitude', classroom: 'AB-302', faculty: 'Mr. Saptarshi Chatterjee / Mr. EV. Kamal Prasad', notes: 'B1: Soft Skills (SSK), B2: Aptitude (APT)' },
-  { id: 'acad_thu_4', day: 'Thursday', startTime: '11:10', endTime: '12:00', subject: '23LSE201 - Life Skills: Verbal / Soft Skills', classroom: 'AB-302', faculty: 'Ms. B. Gayathri / Mr. Saptarshi Chatterjee', notes: 'B1: Verbal (VER), B2: Soft Skills (SSK)' },
-  { id: 'acad_thu_5', day: 'Thursday', startTime: '12:50', endTime: '15:20', subject: '22AIE205 - Introduction to Python Lab', classroom: 'AIDISC LAB', faculty: 'Dr. M. Prabu, Ms. K. V. Meenatchi (Assist)', notes: '22AIE205-IPy Practical Lab' },
-  { id: 'acad_thu_6', day: 'Thursday', startTime: '15:20', endTime: '16:10', subject: 'Remedial Classes', classroom: 'AB-302', faculty: 'AIE Faculty', notes: 'Doubt clearing / tutorials' },
+  { id: 'acad_thu_1', day: 'Thursday', startTime: '08:25', endTime: '09:15', subject: '22AIE213 - Machine Learning', classroom: 'AB-302', faculty: 'Dr. G. Bharathi Mohan / Dr. E. Narayanan (A)', notes: 'Theory Class' },
+  { id: 'acad_thu_2', day: 'Thursday', startTime: '09:15', endTime: '10:05', subject: '19SSK211 - Soft Skills 1', classroom: 'AB-302', faculty: 'Mr. E V. Kamal Prasad (Apt) / Ms. B. Gayathri (Ver)', notes: 'B1: Aptitude (APT) / B2: Verbal (VER)' },
+  { id: 'acad_thu_3', day: 'Thursday', startTime: '10:20', endTime: '11:10', subject: '19SSK211 - Soft Skills 1', classroom: 'AB-302', faculty: 'Mr. E V. Kamal Prasad (Apt) / Mr. Saptarshi Chatterjee (SSK)', notes: 'B2: Aptitude (APT) / B1: Soft Skills (SSK)' },
+  { id: 'acad_thu_4', day: 'Thursday', startTime: '11:10', endTime: '12:00', subject: '19SSK211 - Soft Skills 1', classroom: 'AB-302', faculty: 'Ms. B. Gayathri (Ver) / Mr. Saptarshi Chatterjee (SSK)', notes: 'B2: Soft Skills (SSK) / B1: Verbal (VER)' },
+  { id: 'acad_thu_5', day: 'Thursday', startTime: '12:50', endTime: '13:40', subject: '22AIE211 - Introduction to Communication & IoT', classroom: 'AB-302', faculty: 'Dr. Jinka Venkata Aravind / Dr. S. Krishnakumar (A)', notes: 'Theory Class' },
+  { id: 'acad_thu_6', day: 'Thursday', startTime: '13:40', endTime: '15:20', subject: '22AIE214 - Introduction to AI Robotics Lab', classroom: 'RACE Lab', faculty: 'Dr. Dev Kunwar Singh Chauhan', notes: 'Practical Lab' },
+  { id: 'acad_thu_7', day: 'Thursday', startTime: '15:20', endTime: '16:10', subject: 'Remedial Classes', classroom: 'AB-302', faculty: 'AIE Faculty', notes: 'Doubt clearing / tutorials' },
 
   // Friday
-  { id: 'acad_fri_1', day: 'Friday', startTime: '08:25', endTime: '09:15', subject: '22AIE202 - Operating Systems', classroom: 'AB-302', faculty: 'Mr. M. Rajamanoharan, Mr. J. Nirmal Raj (Assist)', notes: 'Theory Class' },
-  { id: 'acad_fri_2', day: 'Friday', startTime: '09:15', endTime: '10:05', subject: '22ADM201 - Strategic Lessons from Mahabharata', classroom: 'AB-302', faculty: 'Dr. S. Thiagarajan', notes: 'Theory Class' },
-  { id: 'acad_fri_3', day: 'Friday', startTime: '10:20', endTime: '11:10', subject: '22MAT220 - Mathematics for Computing 3', classroom: 'AB-302', faculty: 'Dr. K. Muthuselvan (T) / Dr. Gopi (L)', notes: 'Theory Class' },
-  { id: 'acad_fri_4', day: 'Friday', startTime: '11:10', endTime: '12:00', subject: '22BIO201 - Intelligence of Biological Systems - 1', classroom: 'AB-302', faculty: 'Dr. IR. Oviya', notes: 'Theory Class' },
-  { id: 'acad_fri_5', day: 'Friday', startTime: '12:50', endTime: '15:20', subject: '22AIE203 - Data Structures & Algorithms 2 Lab', classroom: 'AIDISC LAB', faculty: 'Dr. G. Bharathi Mohan, Ms. K. V. Meenatchi (Assist)', notes: '22AIE203-DSA 2 Practical Lab' },
-  { id: 'acad_fri_6', day: 'Friday', startTime: '15:20', endTime: '16:10', subject: 'Remedial Classes', classroom: 'AB-302', faculty: 'AIE Faculty', notes: 'Doubt clearing / tutorials' }
+  { id: 'acad_fri_1', day: 'Friday', startTime: '08:25', endTime: '09:15', subject: '22AIE212 - Design and Analysis of Algorithms', classroom: 'AB-302', faculty: 'Dr. E. Narayanan / Ms. G Thiru Venkata Lakshmi (A)', notes: 'Theory Class' },
+  { id: 'acad_fri_2', day: 'Friday', startTime: '09:15', endTime: '10:05', subject: '22AIE214 - Introduction to AI Robotics', classroom: 'AB-302', faculty: 'Dr. Dev Kunwar Singh Chauhan', notes: 'Theory Class' },
+  { id: 'acad_fri_3', day: 'Friday', startTime: '10:20', endTime: '11:10', subject: '19ENV300 - Environmental Science', classroom: 'AB-302', faculty: 'Dr. I. R. Oviya', notes: 'Theory Class' },
+  { id: 'acad_fri_4', day: 'Friday', startTime: '11:10', endTime: '12:00', subject: '22MAT230 - Mathematics for Computing 4', classroom: 'AB-302', faculty: 'Dr K Anitha (T) / Dr B Krithika (Prj)', notes: 'Theory Class' },
+  { id: 'acad_fri_5', day: 'Friday', startTime: '12:50', endTime: '13:40', subject: '23GER230 - Free Elective 1 (German for Beginners I)', classroom: 'AB-302', faculty: 'Ms. T. S. Swathi', notes: 'Elective Theory Class' },
+  { id: 'acad_fri_6', day: 'Friday', startTime: '13:40', endTime: '15:20', subject: '22BIO211 - Intelligence of Biological Systems 2 Lab', classroom: 'AI-DISC Lab', faculty: 'Dr. I. R. Oviya / Mr. R. Ruban (A)', notes: 'Practical Lab' },
+  { id: 'acad_fri_7', day: 'Friday', startTime: '15:20', endTime: '16:10', subject: 'Remedial Classes', classroom: 'AB-302', faculty: 'AIE Faculty', notes: 'Doubt clearing / tutorials' }
 ];
 
 class StateStore {
@@ -107,6 +109,7 @@ class StateStore {
       this.roadmapSections = [];
       this.roadmapItems = [];
       this.roadmapProblemTopics = [];
+      localStorage.setItem('pt_tt_version_v2', 'sem4_even_2026_27');
       this.save();
     } else {
       this.loadFromStorage();
@@ -123,6 +126,14 @@ class StateStore {
       this.roadmapSections = JSON.parse(localStorage.getItem(this.STORAGE_KEYS.ROADMAP_SECTIONS) || '[]');
       this.roadmapItems = JSON.parse(localStorage.getItem(this.STORAGE_KEYS.ROADMAP_ITEMS) || '[]');
       this.roadmapProblemTopics = JSON.parse(localStorage.getItem(this.STORAGE_KEYS.ROADMAP_PROBLEM_TOPICS) || '[]');
+
+      // Auto-migrate academic timetable to Even Semester (Sem IV 2026-2027) if not already migrated
+      const currentTtVersion = localStorage.getItem('pt_tt_version_v2');
+      if (currentTtVersion !== 'sem4_even_2026_27') {
+        this.academicTimetable = [...AMRITA_AIE_TIMETABLE];
+        localStorage.setItem(this.STORAGE_KEYS.ACADEMIC_TIMETABLE, JSON.stringify(this.academicTimetable));
+        localStorage.setItem('pt_tt_version_v2', 'sem4_even_2026_27');
+      }
 
       // Safe migration for existing/legacy numeric target roadmaps -> Problem Roadmaps
       this.migrateLegacyNumericRoadmaps();
@@ -308,6 +319,12 @@ class StateStore {
 
   deleteAcademicSlot(id) {
     this.academicTimetable = this.academicTimetable.filter(s => s.id !== id);
+    this.save();
+  }
+
+  resetAcademicTimetable() {
+    this.academicTimetable = [...AMRITA_AIE_TIMETABLE];
+    localStorage.setItem('pt_tt_version_v2', 'sem4_even_2026_27');
     this.save();
   }
 
@@ -804,24 +821,8 @@ class StateStore {
   loadSeedData() {
     const today = getTodayDateString();
 
-    // 1. Academic Timetable (College)
-    this.academicTimetable = [
-      { id: 'acad_1', day: 'Monday', startTime: '09:00', endTime: '10:00', subject: 'Operating Systems', classroom: 'Lecture Hall 2', faculty: 'Dr. Sharma', notes: 'Process scheduling unit' },
-      { id: 'acad_2', day: 'Monday', startTime: '10:15', endTime: '11:15', subject: 'Computer Networks', classroom: 'Room 304', faculty: 'Prof. Rao', notes: 'Transport layer protocols' },
-      { id: 'acad_3', day: 'Monday', startTime: '14:00', endTime: '16:00', subject: 'Database Lab', classroom: 'Lab 3', faculty: 'Dr. Verma', notes: 'SQL Triggers & Stored Procedures' },
-      
-      { id: 'acad_4', day: 'Tuesday', startTime: '09:30', endTime: '10:30', subject: 'Software Engineering', classroom: 'Room 201', faculty: 'Dr. Mehra', notes: 'Agile & Scrum methodologies' },
-      { id: 'acad_5', day: 'Tuesday', startTime: '11:30', endTime: '12:30', subject: 'Design & Analysis of Algorithms', classroom: 'Lecture Hall 1', faculty: 'Dr. Kulkarni', notes: 'Dynamic programming' },
-      
-      { id: 'acad_6', day: 'Wednesday', startTime: '09:00', endTime: '10:00', subject: 'Operating Systems', classroom: 'Lecture Hall 2', faculty: 'Dr. Sharma', notes: 'Memory management & paging' },
-      { id: 'acad_7', day: 'Wednesday', startTime: '11:00', endTime: '13:00', subject: 'OS Lab', classroom: 'Lab 2', faculty: 'Dr. Sharma', notes: 'Linux system calls practice' },
-      
-      { id: 'acad_8', day: 'Thursday', startTime: '10:00', endTime: '11:00', subject: 'Computer Networks', classroom: 'Room 304', faculty: 'Prof. Rao', notes: 'Subnetting & routing' },
-      { id: 'acad_9', day: 'Thursday', startTime: '14:00', endTime: '15:30', subject: 'Machine Learning Elective', classroom: 'Seminar Hall', faculty: 'Dr. Ananya', notes: 'Linear regression math' },
-
-      { id: 'acad_10', day: 'Friday', startTime: '09:00', endTime: '10:00', subject: 'Design & Analysis of Algorithms', classroom: 'Lecture Hall 1', faculty: 'Dr. Kulkarni', notes: 'Graph algorithms' },
-      { id: 'acad_11', day: 'Friday', startTime: '10:15', endTime: '11:15', subject: 'Software Engineering', classroom: 'Room 201', faculty: 'Dr. Mehra', notes: 'Sprint review' }
-    ];
+    // 1. Academic Timetable (College - Even Semester 2026-2027)
+    this.academicTimetable = [...AMRITA_AIE_TIMETABLE];
 
     // 2. Career Timetable
     this.careerTimetable = [
