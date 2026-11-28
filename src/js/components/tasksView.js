@@ -103,7 +103,7 @@ export function renderTasksView(container) {
       </div>
       <div class="ribbon-stat">
         <span class="ribbon-stat-label">Actual Logged</span>
-        <span class="ribbon-stat-val" style="color: var(--accent-primary);">${formatDuration(dayActualDuration)}</span>
+        <span class="ribbon-stat-val" id="dayActualDurationVal" style="color: var(--accent-primary);">${formatDuration(dayActualDuration)}</span>
       </div>
     </div>
 
@@ -135,6 +135,13 @@ export function renderTasksView(container) {
                 const overdue = isOverdue(task.date, isDone);
                 const catStyle = getCategoryStyle(task.category);
 
+                const planned = Number(task.plannedDuration) || 0;
+                const actual = Number(task.actualDuration) || 0;
+                const maxDuration = Math.max(planned || 60, actual || 0);
+                const step = maxDuration <= 15 ? 1 : 5;
+                const percentage = maxDuration > 0 ? Math.min(100, Math.round((actual / maxDuration) * 100)) : 0;
+                const isFull = percentage >= 100 && planned > 0;
+
                 return `
                 <div class="task-card ${isDone ? 'completed' : ''}" data-task-id="${task.id}">
                   <div class="task-card-left">
@@ -165,7 +172,7 @@ export function renderTasksView(container) {
 
                         ${
                           task.actualDuration
-                            ? `<span class="task-duration-badge" style="color: var(--accent-emerald);" title="Actual Time Spent">
+                            ? `<span class="task-duration-badge task-duration-actual" style="color: var(--accent-emerald);" title="Actual Time Spent">
                                 ${icons.checkCircle} Actual: ${formatDuration(task.actualDuration)}
                               </span>`
                             : ''
@@ -177,6 +184,32 @@ export function renderTasksView(container) {
                             : ''
                         }
                       </div>
+                    </div>
+                  </div>
+
+                  <!-- Interactive Time Bar Slider -->
+                  <div class="task-timebar-container ${isFull ? 'is-full' : ''}" data-task-id="${task.id}">
+                    <div class="timebar-header">
+                      <span class="timebar-label">${icons.clock} Time Spent</span>
+                      <span class="timebar-val" data-timebar-val="${task.id}">
+                        <span class="timebar-actual">${formatDuration(actual)}</span>
+                        <span class="timebar-separator">/</span>
+                        <span class="timebar-target">${planned ? formatDuration(planned) : formatDuration(maxDuration)}</span>
+                        ${isFull ? `<span class="timebar-completed-tag">Full</span>` : ''}
+                      </span>
+                    </div>
+                    <div class="timebar-slider-wrapper">
+                      <input type="range" 
+                             class="task-time-slider" 
+                             data-action="time-slider"
+                             data-task-id="${task.id}"
+                             data-planned="${planned}"
+                             min="0" 
+                             max="${maxDuration}" 
+                             step="${step}" 
+                             value="${actual}" 
+                             style="--fill-pct: ${percentage}%;"
+                             title="Drag to log time spent (${formatDuration(actual)})">
                     </div>
                   </div>
 
@@ -264,6 +297,72 @@ function attachTasksEvents(container) {
     const taskId = card.dataset.taskId;
     const task = state.tasks.find(t => t.id === taskId);
     if (!task) return;
+
+    // Time Slider Drag Action
+    const slider = card.querySelector('.task-time-slider');
+    if (slider) {
+      const containerEl = card.querySelector('.task-timebar-container');
+      const planned = parseInt(slider.dataset.planned, 10) || 0;
+
+      // Real-time visual feedback while dragging
+      slider.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10) || 0;
+        const max = parseInt(e.target.max, 10) || 60;
+        const pct = max > 0 ? Math.min(100, Math.round((val / max) * 100)) : 0;
+        const full = pct >= 100 && planned > 0;
+
+        e.target.style.setProperty('--fill-pct', `${pct}%`);
+        e.target.setAttribute('title', `Drag to log time spent (${formatDuration(val)})`);
+
+        if (containerEl) {
+          containerEl.classList.toggle('is-full', full);
+        }
+
+        const valContainer = card.querySelector(`[data-timebar-val="${taskId}"]`);
+        if (valContainer) {
+          valContainer.innerHTML = `
+            <span class="timebar-actual">${formatDuration(val)}</span>
+            <span class="timebar-separator">/</span>
+            <span class="timebar-target">${planned ? formatDuration(planned) : formatDuration(max)}</span>
+            ${full ? '<span class="timebar-completed-tag">Full</span>' : ''}
+          `;
+        }
+
+        // Live update the Actual badge in task meta row
+        let actualBadge = card.querySelector('.task-duration-actual');
+        if (val > 0) {
+          if (!actualBadge) {
+            const metaRow = card.querySelector('.task-meta-row');
+            if (metaRow) {
+              actualBadge = document.createElement('span');
+              actualBadge.className = 'task-duration-badge task-duration-actual';
+              actualBadge.style.color = 'var(--accent-emerald)';
+              metaRow.appendChild(actualBadge);
+            }
+          }
+          if (actualBadge) {
+            actualBadge.innerHTML = `${icons.checkCircle} Actual: ${formatDuration(val)}`;
+            actualBadge.style.display = 'inline-flex';
+          }
+        } else if (actualBadge) {
+          actualBadge.style.display = 'none';
+        }
+      });
+
+      // Save to state when user releases slider drag
+      slider.addEventListener('change', (e) => {
+        const val = parseInt(e.target.value, 10) || 0;
+        state.updateTask(taskId, { actualDuration: val });
+
+        // Update ribbon stat dynamically
+        const dayTasks = state.tasks.filter(t => t.date === selectedDate);
+        const dayActualDuration = dayTasks.reduce((acc, t) => acc + (Number(t.actualDuration) || 0), 0);
+        const ribbonActual = container.querySelector('#dayActualDurationVal');
+        if (ribbonActual) {
+          ribbonActual.textContent = formatDuration(dayActualDuration);
+        }
+      });
+    }
 
     // Toggle Complete
     const toggleBtn = card.querySelector('[data-action="toggle"]');

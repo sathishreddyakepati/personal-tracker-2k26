@@ -1,5 +1,6 @@
 // Centralized State Management with localStorage and Event Dispatching
 import { getTodayDateString, addDays } from './utils/dateUtils.js';
+import { syncService } from '../lib/syncService.js';
 
 export const CATEGORIES = [
   { id: 'Academic', name: 'Academic', color: '#38BDF8', bg: 'rgba(56, 189, 248, 0.15)' },
@@ -114,6 +115,20 @@ class StateStore {
     } else {
       this.loadFromStorage();
     }
+
+    // Auto-sync with Supabase if syncKey is configured
+    if (syncService.isConfigured()) {
+      this.syncWithCloud(true);
+    }
+
+    if (typeof window !== 'undefined' && !this._focusSyncAttached) {
+      this._focusSyncAttached = true;
+      window.addEventListener('focus', () => {
+        if (syncService.isConfigured()) {
+          this.syncWithCloud(true);
+        }
+      });
+    }
   }
 
   loadFromStorage() {
@@ -184,7 +199,7 @@ class StateStore {
     }
   }
 
-  save() {
+  save(triggerCloudSync = true) {
     try {
       localStorage.setItem(this.STORAGE_KEYS.TASKS, JSON.stringify(this.tasks));
       localStorage.setItem(this.STORAGE_KEYS.ACADEMIC_TIMETABLE, JSON.stringify(this.academicTimetable));
@@ -195,9 +210,79 @@ class StateStore {
       localStorage.setItem(this.STORAGE_KEYS.ROADMAP_ITEMS, JSON.stringify(this.roadmapItems));
       localStorage.setItem(this.STORAGE_KEYS.ROADMAP_PROBLEM_TOPICS, JSON.stringify(this.roadmapProblemTopics));
       localStorage.setItem(this.STORAGE_KEYS.INITIALIZED, 'true');
+      
+      const nowIso = new Date().toISOString();
+      localStorage.setItem('pt_last_saved_at', nowIso);
       this.notify();
+
+      if (triggerCloudSync && syncService.isConfigured()) {
+        syncService.queueAutoSync(() => this.serializeState());
+      }
     } catch (e) {
       console.error('Failed to save to localStorage', e);
+    }
+  }
+
+  serializeState() {
+    return {
+      version: '2.0',
+      updatedAt: localStorage.getItem('pt_last_saved_at') || new Date().toISOString(),
+      tasks: this.tasks,
+      academicTimetable: this.academicTimetable,
+      careerTimetable: this.careerTimetable,
+      activities: this.activities,
+      roadmaps: this.roadmaps,
+      roadmapSections: this.roadmapSections,
+      roadmapItems: this.roadmapItems,
+      roadmapProblemTopics: this.roadmapProblemTopics
+    };
+  }
+
+  loadSerializedState(data) {
+    if (!data || typeof data !== 'object') return false;
+    if (Array.isArray(data.tasks)) this.tasks = data.tasks;
+    if (Array.isArray(data.academicTimetable)) this.academicTimetable = data.academicTimetable;
+    if (Array.isArray(data.careerTimetable)) this.careerTimetable = data.careerTimetable;
+    if (Array.isArray(data.activities)) this.activities = data.activities;
+    if (Array.isArray(data.roadmaps)) this.roadmaps = data.roadmaps;
+    if (Array.isArray(data.roadmapSections)) this.roadmapSections = data.roadmapSections;
+    if (Array.isArray(data.roadmapItems)) this.roadmapItems = data.roadmapItems;
+    if (Array.isArray(data.roadmapProblemTopics)) this.roadmapProblemTopics = data.roadmapProblemTopics;
+    
+    // Save locally without triggering sync loop
+    this.save(false);
+    return true;
+  }
+
+  async syncWithCloud(silent = false) {
+    if (!syncService.isConfigured()) {
+      return { success: false, error: 'Cloud sync not configured' };
+    }
+
+    try {
+      const res = await syncService.pullData();
+      if (res.success && res.data) {
+        const localLastSaved = localStorage.getItem('pt_last_saved_at') || '';
+        const cloudUpdated = res.updatedAt || '';
+
+        // If cloud data is newer than local, load it
+        if (!localLastSaved || (cloudUpdated && new Date(cloudUpdated) > new Date(localLastSaved))) {
+          this.loadSerializedState(res.data);
+          localStorage.setItem('pt_last_saved_at', cloudUpdated);
+          return { success: true, action: 'pulled', timestamp: cloudUpdated };
+        } else {
+          // Local is newer or equal, push laptop state to cloud
+          const pushRes = await syncService.pushData(this.serializeState());
+          return { success: pushRes.success, action: 'pushed', timestamp: pushRes.timestamp };
+        }
+      } else {
+        // No data in cloud yet: push laptop data to initialize cloud
+        const pushRes = await syncService.pushData(this.serializeState());
+        return { success: pushRes.success, action: 'initialized_cloud', timestamp: pushRes.timestamp };
+      }
+    } catch (e) {
+      console.error('Cloud sync error:', e);
+      return { success: false, error: e.message || 'Sync failed' };
     }
   }
 

@@ -8,6 +8,7 @@ import { renderTasksView, openTaskFormModal } from './components/tasksView.js';
 import { renderTimetableView } from './components/timetableView.js';
 import { renderActivityView, openActivityFormModal } from './components/activityView.js';
 import { renderRoadmapsView } from './components/roadmapsView.js';
+import { syncService } from '../lib/syncService.js';
 
 let currentView = 'dashboard';
 
@@ -163,17 +164,68 @@ function setupHeaderActions() {
 }
 
 function openDataSettingsModal() {
+  const isSyncConfigured = syncService.isConfigured();
+  const currentKey = syncService.getSyncKey();
+  const lastSync = syncService.getLastSyncTime();
+
   modalManager.openModal({
-    title: 'Data & Backup Management',
+    title: 'Data & Cloud Sync Management',
     bodyHtml: `
       <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-        <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5;">
-          All personal tracker data is stored securely in your browser's local storage. You can export a JSON backup anytime or load realistic sample data.
+        
+        <!-- Cloud Sync (Supabase) Card -->
+        <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-medium); border-radius: var(--radius-lg); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.85rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span style="font-size: 1.2rem;">☁️</span>
+              <h4 style="font-size: 0.95rem; font-weight: 700; color: #FFFFFF; margin: 0;">
+                Phone & Cloud Sync (Supabase)
+              </h4>
+            </div>
+            <span class="badge" id="syncStatusBadge" style="background: ${isSyncConfigured ? 'var(--accent-emerald-light)' : 'rgba(148, 163, 184, 0.15)'}; color: ${isSyncConfigured ? 'var(--accent-emerald)' : 'var(--text-muted)'}; font-size: 0.75rem;">
+              ${isSyncConfigured ? '● Connected' : '○ Not Connected'}
+            </span>
+          </div>
+
+          <p style="font-size: 0.825rem; color: var(--text-secondary); margin: 0; line-height: 1.4;">
+            Sync your tracker in real-time between your laptop and phone using a shared <strong>Sync Key</strong>.
+          </p>
+
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <input type="text" id="syncKeyInput" class="form-input" style="flex: 1; min-width: 160px; font-family: monospace; font-size: 0.875rem;" placeholder="e.g. sathish-tracker-2026" value="${currentKey}">
+            <button class="btn btn-secondary btn-sm" id="generateSyncKeyBtn" title="Generate random key">
+              Generate
+            </button>
+            <button class="btn btn-primary btn-sm" id="saveSyncKeyBtn">
+              ${isSyncConfigured ? 'Update Key' : 'Connect & Sync'}
+            </button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" id="pushCloudBtn" ${!isSyncConfigured ? 'disabled' : ''}>
+              ${icons.upload} Upload Laptop Data
+            </button>
+            <button class="btn btn-secondary btn-sm" id="pullCloudBtn" ${!isSyncConfigured ? 'disabled' : ''}>
+              ${icons.download} Download from Cloud
+            </button>
+          </div>
+
+          ${lastSync ? `<span style="font-size: 0.72rem; color: var(--text-muted);">Last cloud sync: ${new Date(lastSync).toLocaleString()}</span>` : ''}
+
+          <div style="background: rgba(30, 41, 59, 0.6); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; border-left: 3px solid var(--accent-primary);">
+            <span style="font-size: 0.75rem; color: var(--text-secondary); display: block; line-height: 1.4;">
+              📱 <strong>To sync on your Phone:</strong> Open your deployed Vercel site on your phone $\rightarrow$ Settings $\rightarrow$ enter this same Sync Key $\rightarrow$ tap <strong>Connect & Sync</strong>!
+            </span>
+          </div>
+        </div>
+
+        <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+          Your tracker data is always saved in your local storage first. You can also export/import manual JSON files anytime.
         </p>
 
         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
           <h4 style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
-            Backup & Transfer
+            Manual File Backup & Transfer
           </h4>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
             <button class="btn btn-secondary" id="exportDataBtn">
@@ -203,6 +255,75 @@ function openDataSettingsModal() {
       </div>
     `,
     onOpen: (container) => {
+      // Cloud Sync Key Handlers
+      const syncKeyInput = container.querySelector('#syncKeyInput');
+      const saveSyncKeyBtn = container.querySelector('#saveSyncKeyBtn');
+      const generateSyncKeyBtn = container.querySelector('#generateSyncKeyBtn');
+      const pushCloudBtn = container.querySelector('#pushCloudBtn');
+      const pullCloudBtn = container.querySelector('#pullCloudBtn');
+
+      if (generateSyncKeyBtn) {
+        generateSyncKeyBtn.addEventListener('click', () => {
+          syncKeyInput.value = syncService.generateRandomKey();
+        });
+      }
+
+      if (saveSyncKeyBtn) {
+        saveSyncKeyBtn.addEventListener('click', async () => {
+          const key = (syncKeyInput.value || '').trim();
+          if (!key) {
+            syncService.setSyncKey('');
+            modalManager.showToast('Sync key cleared', 'info');
+            openDataSettingsModal();
+            return;
+          }
+
+          syncService.setSyncKey(key);
+          saveSyncKeyBtn.disabled = true;
+          saveSyncKeyBtn.textContent = 'Syncing...';
+
+          // Initial sync: push laptop data if cloud is empty, or sync newer
+          const syncRes = await state.syncWithCloud();
+          if (syncRes.success) {
+            modalManager.showToast(`Cloud connected & synchronized! Key: "${key}"`, 'success');
+          } else {
+            modalManager.showToast(`Sync warning: ${syncRes.error || 'Check network'}`, 'warning');
+          }
+          openDataSettingsModal();
+        });
+      }
+
+      if (pushCloudBtn) {
+        pushCloudBtn.addEventListener('click', async () => {
+          pushCloudBtn.disabled = true;
+          pushCloudBtn.textContent = 'Uploading...';
+          const res = await syncService.pushData(state.serializeState());
+          if (res.success) {
+            modalManager.showToast('All local data backed up to Supabase Cloud!', 'success');
+          } else {
+            modalManager.showToast(`Upload failed: ${res.error}`, 'error');
+          }
+          pushCloudBtn.disabled = false;
+          pushCloudBtn.textContent = 'Upload Laptop Data';
+        });
+      }
+
+      if (pullCloudBtn) {
+        pullCloudBtn.addEventListener('click', async () => {
+          pullCloudBtn.disabled = true;
+          pullCloudBtn.textContent = 'Downloading...';
+          const res = await syncService.pullData();
+          if (res.success && res.data) {
+            state.loadSerializedState(res.data);
+            modalManager.showToast('Successfully downloaded latest data from Cloud!', 'success');
+          } else {
+            modalManager.showToast(`Download failed: ${res.error}`, 'error');
+          }
+          pullCloudBtn.disabled = false;
+          pullCloudBtn.textContent = 'Download from Cloud';
+        });
+      }
+
       // Export
       const exportBtn = container.querySelector('#exportDataBtn');
       if (exportBtn) {
