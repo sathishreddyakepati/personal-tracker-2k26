@@ -225,7 +225,7 @@ function openDataSettingsModal() {
 
         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
           <h4 style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
-            Manual File Backup & Transfer
+            Manual File Backup & Recovery
           </h4>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
             <button class="btn btn-secondary" id="exportDataBtn">
@@ -236,6 +236,9 @@ function openDataSettingsModal() {
               <input type="file" id="importFileInput" accept=".json" style="display: none;">
             </label>
           </div>
+          <button class="btn btn-secondary btn-sm" id="restoreBackupBtn" style="width: 100%;">
+            ${icons.refresh} Restore Tasks from Recent Auto-Backup
+          </button>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 0.75rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
@@ -321,6 +324,47 @@ function openDataSettingsModal() {
           }
           pullCloudBtn.disabled = false;
           pullCloudBtn.textContent = 'Download from Cloud';
+        });
+      }
+
+      // Restore from Auto-Backup
+      const restoreBackupBtn = container.querySelector('#restoreBackupBtn');
+      if (restoreBackupBtn) {
+        restoreBackupBtn.addEventListener('click', () => {
+          const backups = state.getTaskBackups();
+          if (backups.length === 0) {
+            modalManager.showToast('No auto-backups recorded yet', 'info');
+            return;
+          }
+          const optionsHtml = backups.map((b, i) => `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.8rem; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin-bottom: 0.5rem;">
+              <div>
+                <strong style="color: var(--text-primary);">${b.count} tasks</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">${new Date(b.timestamp).toLocaleString()}</span>
+              </div>
+              <button class="btn btn-primary btn-sm" data-restore-index="${i}">Restore</button>
+            </div>
+          `).join('');
+
+          modalManager.openModal({
+            title: 'Restore from Recent Auto-Backup',
+            bodyHtml: `
+              <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">Select a recent local snapshot to merge your tasks back:</p>
+                <div style="max-height: 250px; overflow-y: auto;">${optionsHtml}</div>
+              </div>
+            `,
+            onOpen: (modalEl) => {
+              modalEl.querySelectorAll('[data-restore-index]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                  const idx = parseInt(e.target.dataset.restoreIndex, 10);
+                  state.restoreTaskBackup(idx);
+                  modalManager.closeModal();
+                  modalManager.showToast('Tasks restored from auto-backup!', 'success');
+                });
+              });
+            }
+          });
         });
       }
 

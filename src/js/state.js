@@ -85,8 +85,17 @@ class StateStore {
     this.roadmapSections = [];
     this.roadmapItems = [];
     this.roadmapProblemTopics = [];
+    this.deletedTaskIds = new Set(JSON.parse(localStorage.getItem('pt_deleted_task_ids') || '[]'));
 
     this.init();
+  }
+
+  saveDeletedTaskIds() {
+    try {
+      localStorage.setItem('pt_deleted_task_ids', JSON.stringify(Array.from(this.deletedTaskIds)));
+    } catch (e) {
+      console.error('Failed to save deletedTaskIds', e);
+    }
   }
 
   init() {
@@ -199,7 +208,7 @@ class StateStore {
     }
   }
 
-  save(triggerCloudSync = true) {
+  save(triggerCloudSync = true, immediate = false) {
     try {
       localStorage.setItem(this.STORAGE_KEYS.TASKS, JSON.stringify(this.tasks));
       localStorage.setItem(this.STORAGE_KEYS.ACADEMIC_TIMETABLE, JSON.stringify(this.academicTimetable));
@@ -211,16 +220,62 @@ class StateStore {
       localStorage.setItem(this.STORAGE_KEYS.ROADMAP_PROBLEM_TOPICS, JSON.stringify(this.roadmapProblemTopics));
       localStorage.setItem(this.STORAGE_KEYS.INITIALIZED, 'true');
       
+      this.saveTaskBackup();
+
       const nowIso = new Date().toISOString();
       localStorage.setItem('pt_last_saved_at', nowIso);
       this.notify();
 
       if (triggerCloudSync && syncService.isConfigured()) {
-        syncService.queueAutoSync(() => this.serializeState());
+        if (immediate) {
+          syncService.flushPendingPush(() => this.serializeState());
+        } else {
+          syncService.queueAutoSync(() => this.serializeState());
+        }
       }
     } catch (e) {
       console.error('Failed to save to localStorage', e);
     }
+  }
+
+  saveTaskBackup() {
+    try {
+      if (this.tasks && this.tasks.length > 0) {
+        const backups = JSON.parse(localStorage.getItem('pt_tasks_backups') || '[]');
+        const currentStr = JSON.stringify(this.tasks);
+        const lastStr = backups.length > 0 ? JSON.stringify(backups[0].tasks) : '';
+        if (currentStr !== lastStr) {
+          backups.unshift({
+            timestamp: new Date().toISOString(),
+            count: this.tasks.length,
+            tasks: this.tasks
+          });
+          if (backups.length > 10) backups.pop();
+          localStorage.setItem('pt_tasks_backups', JSON.stringify(backups));
+        }
+      }
+    } catch (e) {
+      console.warn('Backup save error', e);
+    }
+  }
+
+  getTaskBackups() {
+    try {
+      return JSON.parse(localStorage.getItem('pt_tasks_backups') || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  restoreTaskBackup(index = 0) {
+    const backups = this.getTaskBackups();
+    if (backups[index] && Array.isArray(backups[index].tasks)) {
+      this.tasks = this.mergeTasks(this.tasks, backups[index].tasks);
+      this.save(true, true);
+      this.notify();
+      return true;
+    }
+    return false;
   }
 
   serializeState() {
@@ -238,18 +293,83 @@ class StateStore {
     };
   }
 
+  /**
+   * Smart non-destructive task merging: never drops locally added tasks!
+   */
+  mergeTasks(localTasks, incomingTasks) {
+    const map = new Map();
+
+    // 1. Keep local tasks
+    (localTasks || []).forEach(t => {
+      if (t && t.id) map.set(t.id, { ...t });
+    });
+
+    // 2. Merge incoming tasks from cloud / other device
+    (incomingTasks || []).forEach(incoming => {
+      if (!incoming || !incoming.id) return;
+      if (this.deletedTaskIds.has(incoming.id)) return; // explicitly deleted
+
+      if (!map.has(incoming.id)) {
+        // New task from another device
+        map.set(incoming.id, incoming);
+      } else {
+        // Exists in both: keep the newer version
+        const local = map.get(incoming.id);
+        const localTime = new Date(local.updatedAt || local.completedAt || local.createdAt || 0).getTime();
+        const incomingTime = new Date(incoming.updatedAt || incoming.completedAt || incoming.createdAt || 0).getTime();
+        if (incomingTime > localTime) {
+          map.set(incoming.id, { ...local, ...incoming });
+        }
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) => {
+      if (a.date !== b.date) return b.date.localeCompare(a.date);
+      return (b.createdAt || '').localeCompare(a.createdAt || '');
+    });
+  }
+
+  mergeEntities(localList, incomingList) {
+    const map = new Map();
+    (localList || []).forEach(item => { if (item && item.id) map.set(item.id, item); });
+    (incomingList || []).forEach(incoming => {
+      if (incoming && incoming.id && !map.has(incoming.id)) {
+        map.set(incoming.id, incoming);
+      }
+    });
+    return Array.from(map.values());
+  }
+
   loadSerializedState(data) {
     if (!data || typeof data !== 'object') return false;
-    if (Array.isArray(data.tasks)) this.tasks = data.tasks;
-    if (Array.isArray(data.academicTimetable)) this.academicTimetable = data.academicTimetable;
-    if (Array.isArray(data.careerTimetable)) this.careerTimetable = data.careerTimetable;
-    if (Array.isArray(data.activities)) this.activities = data.activities;
-    if (Array.isArray(data.roadmaps)) this.roadmaps = data.roadmaps;
-    if (Array.isArray(data.roadmapSections)) this.roadmapSections = data.roadmapSections;
-    if (Array.isArray(data.roadmapItems)) this.roadmapItems = data.roadmapItems;
-    if (Array.isArray(data.roadmapProblemTopics)) this.roadmapProblemTopics = data.roadmapProblemTopics;
     
-    // Save locally without triggering sync loop
+    // Smart non-destructive merge: local tasks are NEVER wiped!
+    if (Array.isArray(data.tasks)) {
+      this.tasks = this.mergeTasks(this.tasks, data.tasks);
+    }
+    if (Array.isArray(data.academicTimetable)) {
+      this.academicTimetable = this.mergeEntities(this.academicTimetable, data.academicTimetable);
+    }
+    if (Array.isArray(data.careerTimetable)) {
+      this.careerTimetable = this.mergeEntities(this.careerTimetable, data.careerTimetable);
+    }
+    if (Array.isArray(data.activities)) {
+      this.activities = this.mergeEntities(this.activities, data.activities);
+    }
+    if (Array.isArray(data.roadmaps)) {
+      this.roadmaps = this.mergeEntities(this.roadmaps, data.roadmaps);
+    }
+    if (Array.isArray(data.roadmapSections)) {
+      this.roadmapSections = this.mergeEntities(this.roadmapSections, data.roadmapSections);
+    }
+    if (Array.isArray(data.roadmapItems)) {
+      this.roadmapItems = this.mergeEntities(this.roadmapItems, data.roadmapItems);
+    }
+    if (Array.isArray(data.roadmapProblemTopics)) {
+      this.roadmapProblemTopics = this.mergeEntities(this.roadmapProblemTopics, data.roadmapProblemTopics);
+    }
+    
+    // Save locally without re-triggering sync loop
     this.save(false);
     return true;
   }
@@ -260,26 +380,26 @@ class StateStore {
     }
 
     try {
+      // 1. If any local change is waiting in debounce, push it first!
+      if (syncService.hasPendingPush()) {
+        await syncService.flushPendingPush(() => this.serializeState());
+      }
+
+      // 2. Fetch cloud state
       const res = await syncService.pullData();
       if (res.success && res.data) {
-        const localLastSaved = localStorage.getItem('pt_last_saved_at') || '';
-        const cloudUpdated = res.updatedAt || '';
+        // 3. Smart merge: merges incoming cloud tasks with local tasks without dropping local tasks!
+        this.loadSerializedState(res.data);
 
-        // If cloud data is newer than local, load it
-        if (!localLastSaved || (cloudUpdated && new Date(cloudUpdated) > new Date(localLastSaved))) {
-          this.loadSerializedState(res.data);
-          localStorage.setItem('pt_last_saved_at', cloudUpdated);
-          return { success: true, action: 'pulled', timestamp: cloudUpdated };
-        } else {
-          // Local is newer or equal, push laptop state to cloud
-          const pushRes = await syncService.pushData(this.serializeState());
-          return { success: pushRes.success, action: 'pushed', timestamp: pushRes.timestamp };
-        }
-      } else {
+        // 4. Push the merged state back to cloud so both device & cloud have 100% of tasks!
+        const pushRes = await syncService.pushData(this.serializeState());
+        return { success: pushRes.success, action: 'merged', timestamp: pushRes.timestamp };
+      } else if (!res.data) {
         // No data in cloud yet: push laptop data to initialize cloud
         const pushRes = await syncService.pushData(this.serializeState());
         return { success: pushRes.success, action: 'initialized_cloud', timestamp: pushRes.timestamp };
       }
+      return res;
     } catch (e) {
       console.error('Cloud sync error:', e);
       return { success: false, error: e.message || 'Sync failed' };
@@ -326,11 +446,15 @@ class StateStore {
       actualDuration: Number(taskData.actualDuration) || 0,
       notes: taskData.notes ? taskData.notes.trim() : '',
       createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
       completedAt: taskData.status === 'completed' ? new Date().toISOString() : null
     };
 
+    this.deletedTaskIds.delete(newTask.id);
+    this.saveDeletedTaskIds();
+
     this.tasks.unshift(newTask);
-    this.save();
+    this.save(true, true); // Immediate cloud push
     return newTask;
   }
 
@@ -338,7 +462,7 @@ class StateStore {
     const idx = this.tasks.findIndex(t => t.id === id);
     if (idx !== -1) {
       const current = this.tasks[idx];
-      const updated = { ...current, ...updates };
+      const updated = { ...current, ...updates, updatedAt: new Date().toISOString() };
 
       if (updates.status === 'completed' && current.status !== 'completed') {
         updated.completedAt = new Date().toISOString();
@@ -350,7 +474,8 @@ class StateStore {
       }
 
       this.tasks[idx] = updated;
-      this.save();
+      const isOnlyDuration = Object.keys(updates).length === 1 && 'actualDuration' in updates;
+      this.save(true, !isOnlyDuration);
       return updated;
     }
     return null;
@@ -358,7 +483,13 @@ class StateStore {
 
   deleteTask(id) {
     this.tasks = this.tasks.filter(t => t.id !== id);
-    this.save();
+    this.deletedTaskIds.add(id);
+    if (this.deletedTaskIds.size > 200) {
+      const first = this.deletedTaskIds.values().next().value;
+      this.deletedTaskIds.delete(first);
+    }
+    this.saveDeletedTaskIds();
+    this.save(true, true); // Immediate cloud push
   }
 
   toggleTaskCompletion(id) {

@@ -137,6 +137,36 @@ class SyncService {
     }
   }
 
+  hasPendingPush() {
+    return !!this.debounceTimer;
+  }
+
+  cancelPendingPush() {
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = null;
+    }
+  }
+
+  /**
+   * Immediately flush any pending auto-sync without waiting for debounce timer
+   */
+  async flushPendingPush(getDataCallback) {
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = null;
+    }
+    if (this.isConfigured() && getDataCallback) {
+      try {
+        const payload = getDataCallback();
+        return await this.pushData(payload);
+      } catch (e) {
+        console.error('Error during flushPendingPush:', e);
+      }
+    }
+    return { success: false };
+  }
+
   /**
    * Schedule debounced auto-sync to avoid sending bursts during rapid drags or typing
    */
