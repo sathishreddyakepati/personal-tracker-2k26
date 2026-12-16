@@ -51,6 +51,9 @@ function renderListView(container) {
     });
   }
 
+  // Sort chronologically by end date / project review date / hackathon date (earliest first)
+  filtered = [...filtered].sort((a, b) => getRoadmapSortTimestamp(a) - getRoadmapSortTimestamp(b));
+
   container.innerHTML = `
     <div class="roadmaps-view">
       <!-- Header -->
@@ -128,10 +131,25 @@ function renderEmptyState() {
   `;
 }
 
+function getRoadmapDateValue(roadmap) {
+  return roadmap.endDate || roadmap.reviewDate || roadmap.hackathonDate || roadmap.date || roadmap.targetDate || '';
+}
+
+function getRoadmapSortTimestamp(roadmap) {
+  const raw = getRoadmapDateValue(roadmap);
+  if (!raw) return Infinity;
+  const ts = Date.parse(raw);
+  return Number.isNaN(ts) ? Infinity : ts;
+}
+
 function renderRoadmapCard(roadmap) {
   const progress = state.getRoadmapProgress(roadmap.id);
   const catStyle = getCategoryStyle(roadmap.category);
   const isChecklist = roadmap.progressType === 'checklist';
+  const dateValue = getRoadmapDateValue(roadmap);
+  const formattedDate = dateValue
+    ? new Date(dateValue + (dateValue.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    : '';
 
   return `
     <div class="roadmap-card" data-card-id="${roadmap.id}">
@@ -147,6 +165,11 @@ function renderRoadmapCard(roadmap) {
               <span class="badge" style="background: rgba(255, 255, 255, 0.06); color: var(--text-secondary); border-color: var(--border-subtle);">
                 ${isChecklist ? `${icons.listCheck} Checklist` : `${icons.target} Problem Roadmap`}
               </span>
+              ${formattedDate ? `
+                <span class="badge" style="background: var(--accent-amber-light); color: var(--accent-amber); border-color: rgba(250, 204, 21, 0.35);">
+                  ${escapeHtml(formattedDate)}
+                </span>
+              ` : ''}
             </div>
           </div>
         </div>
@@ -805,6 +828,16 @@ function openCreateRoadmapModal(container) {
         </div>
 
         <div class="form-group">
+          <label class="form-label" for="newRoadmapEndDate">End / Review / Hackathon Date (Optional)</label>
+          <input 
+            type="date" 
+            class="form-input" 
+            id="newRoadmapEndDate" 
+            name="endDate"
+          />
+        </div>
+
+        <div class="form-group">
           <label class="form-label" for="newRoadmapDesc">Description (Optional)</label>
           <textarea 
             class="form-textarea" 
@@ -845,11 +878,13 @@ function openCreateRoadmapModal(container) {
 
         const progressType = typeSelect.value;
         const category = modalBody.querySelector('#newRoadmapCategory').value;
+        const endDate = modalBody.querySelector('#newRoadmapEndDate').value || '';
         const description = modalBody.querySelector('#newRoadmapDesc').value;
 
         const newRoadmap = state.addRoadmap({
           title,
           category,
+          endDate,
           description,
           progressType
         });
@@ -894,6 +929,17 @@ function openEditRoadmapModal(container, roadmap) {
         </div>
 
         <div class="form-group">
+          <label class="form-label" for="editRoadmapEndDate">End / Review / Hackathon Date (Optional)</label>
+          <input 
+            type="date" 
+            class="form-input" 
+            id="editRoadmapEndDate" 
+            name="endDate" 
+            value="${escapeHtml(getRoadmapDateValue(roadmap))}"
+          />
+        </div>
+
+        <div class="form-group">
           <label class="form-label" for="editRoadmapDesc">Description</label>
           <textarea 
             class="form-textarea" 
@@ -919,6 +965,7 @@ function openEditRoadmapModal(container, roadmap) {
         state.updateRoadmap(roadmap.id, {
           title,
           category: modalBody.querySelector('#editRoadmapCategory').value,
+          endDate: modalBody.querySelector('#editRoadmapEndDate').value || '',
           description: modalBody.querySelector('#editRoadmapDesc').value
         });
 
